@@ -336,7 +336,7 @@ function matchPilots(q) {
 // the tab ids change when the workbook is re-imported: find the "Standings" tab in the published page
 const STAND_PUB = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRccC75g09E0qECgMvDihUIWC1VhcjCMnKe3hRLk0dit2C7XWAC3OV-5W12qxR8VHrjWrsEF4xZzzbn';
 const SSTORE = 'ef-eupen-standings-v1';
-const QUOTA = { performance: 14, challenger: 10 };
+const QUOTA = { performance: 8, challenger: 14 };   // Grande Finale 29/12/2026 (Régis, 18/12) : top 8 Performance + top 14 Challenger
 const Q_START = new Date(2026, 9, 6);   // Tuesday 1 of the autumn quarter
 function parseStandings(t) {
   const rows = csvRows(t);
