@@ -338,18 +338,18 @@ const STAND_PUB = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRccC75g09E0q
 const SSTORE = 'ef-eupen-standings-v1';
 const QUOTA = { performance: 8, challenger: 14 };   // Grande Finale 29/12/2026 (Régis, 18/12) : top 8 Performance + top 14 Challenger
 const MIN_TUE = 4;   // minimum de mardis pour la finale (Régis, 23/12/2026)
-// Order shown in the story: the drivers the sheet marks "Final? YES" first; a driver ranked above the last qualified one
-// but without enough Tuesdays drops just below the cut (Tuesdays in red); then the first eligible driver after the cut
-// is the reserve; then the others. Before any YES (early quarter) the sheet order is kept.
+// Order shown in the story (Régis, 23/12/2026): the 4-Tuesday rule always comes before points. The drivers the sheet
+// marks "Final? YES" first, then every other driver with at least MIN_TUE Tuesdays (the first one is the reserve), then
+// the drivers under the minimum. Those of them who had more points than the reserve get their Tuesdays in red.
+// Before any YES (early quarter) the sheet order is kept.
 function finalOrder(list) {
-  const lastQ = list.reduce((m, p, i) => (p.fin ? i : m), -1);
-  if (lastQ < 0) return { rows: list.map(p => ({ ...p })), nq: 0 };
-  const q = [], down = [], rest = [];
-  list.forEach((p, i) => (p.fin ? q : i < lastQ ? down : rest).push({ ...p }));
-  down.forEach(p => { p.low = true; });
-  const ri = rest.findIndex(p => p.tue >= MIN_TUE);
-  const res = ri >= 0 ? rest.splice(ri, 1).map(p => ({ ...p, reserve: true })) : [];
-  return { rows: [...q, ...down, ...res, ...rest], nq: q.length };
+  if (!list.some(p => p.fin)) return { rows: list.map(p => ({ ...p })), nq: 0 };
+  const L = list.map((p, i) => ({ ...p, i }));
+  const q = L.filter(p => p.fin), ok = L.filter(p => !p.fin && p.tue >= MIN_TUE), out = L.filter(p => !p.fin && p.tue < MIN_TUE);
+  const lim = ok.length ? ok[0].i : Math.max(...q.map(p => p.i));
+  if (ok.length) ok[0].reserve = true;
+  out.forEach(p => { if (p.i < lim) p.low = true; });
+  return { rows: [...q, ...ok, ...out], nq: q.length };
 }
 const Q_START = new Date(2026, 9, 6);   // Tuesday 1 of the autumn quarter
 function parseStandings(t) {
